@@ -1,0 +1,457 @@
+/* SweetAlert2 Theme Styles */
+/* Apply adaptive theme colors to SweetAlert2 dialogs */
+
+/*
+ * When popup has .swal2-theme-buttons (set by bootstrap.js): keep popup light (no dark mode),
+ * force confirm button to brand green (not Swal default blue), and unset default Swal button CSS so our Tailwind classes apply.
+ */
+.swal2-theme-buttons.swal2-popup {
+  background: #ffffff !important;
+  color: #1f2937 !important;
+  --swal2-confirm-button-background-color: #059669; /* emerald-600: primary/brand green fallback so confirm is never blue */
+  --swal2-confirm-button-color: #ffffff;
+}
+.swal2-theme-buttons .swal2-title {
+  color: #111827 !important;
+}
+.swal2-theme-buttons .swal2-html-container {
+  color: #374151 !important;
+}
+
+/* Solid / gradient primary & deny: no border. Cancel: outlined ghost like app modals (エクスポート条件など). */
+.swal2-theme-buttons .swal2-confirm,
+.swal2-theme-buttons .swal2-deny {
+  min-width: 8.75rem; /* 140px - same as min-w-[140px] */
+  padding: 0.5rem 1rem; /* same as px-4 py-2 */
+  box-shadow: none !important;
+  border: none !important;
+  border-radius: 0.375rem !important;
+  margin: 0.3125em !important;
+  font-size: 1.0625em !important;
+  font-weight: 500 !important;
+}
+
+.swal2-theme-buttons .swal2-cancel {
+  min-width: 8.75rem;
+  padding: 0.5rem 1rem;
+  box-shadow: none !important;
+  border-radius: 0.375rem !important;
+  margin: 0.3125em !important;
+  font-size: 1.0625em !important;
+  font-weight: 500 !important;
+  background: #ffffff !important;
+  color: #111827 !important;
+  border: 1px solid #d1d5db !important; /* gray-300, matches modal キャンセル */
+}
+
+.swal2-theme-buttons .swal2-cancel:hover {
+  background-color: #f9fafb !important; /* gray-50 */
+}
+
+.swal-themed-popup {
+  background-color: var(--surface-card, #ffffff) !important;
+  color: var(--text-on-card, #1f2937) !important;
+}
+
+.swal-themed-title {
+  color: var(--text-on-surface, #111827) !important;
+}
+
+.swal-themed-text {
+  color: var(--text-on-card-secondary, #4b5563) !important;
+}
+
+.swal-themed-confirm {
+  background-color: var(--brand-bg-500, #10b981) !important;
+  color: white !important;
+}
+
+.swal-themed-confirm:hover {
+  background-color: var(--brand-bg-600, #059669) !important;
+}
+
+.swal-themed-cancel {
+  background-color: var(--neutral-bg-soft, #f3f4f6) !important;
+  color: var(--text-on-card, #374151) !important;
+}
+
+.swal-themed-cancel:hover {
+  background-color: var(--neutral-bg-100, #e5e7eb) !important;
+}
+
+/* Product export modal: progress bar with indeterminate shimmer (brand green) */
+.swal-export-progress-wrap {
+  position: relative;
+}
+.swal-export-progress-wrap::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, transparent 0%, rgba(5, 150, 105, 0.35) 50%, transparent 100%);
+  background-size: 200% 100%;
+  animation: swal-export-shimmer 1.8s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes swal-export-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+.swal-export-bar {
+  position: relative;
+  z-index: 1;
+  background-color: #059669;
+}
+
+/* =========== GRADIENT BUTTON THEMES ===========
+ * Specificity matches the reset block above (0,2,1) and is defined AFTER it,
+ * so source order makes these gradient rules win when both have !important.
+ * Non-gradient tenants use plain Tailwind classes (bg-emerald-600 etc.) and
+ * never add these .swal-gradient-* classes, so the reset+Swal defaults apply there.
+ */
+
+/* =========== GRADIENT BUTTON THEMES ===========
+ * Specificity is boosted to 0,4,1 to beat the reset block above (0,3,1).
+ * Selector chain: .swal2-popup.swal2-theme-buttons .swal-gradient-*
+ */
+
+/* Confirm / primary action (Indigo/Brand) */
+.swal2-popup.swal2-theme-buttons .swal-gradient-confirm,
+.swal2-popup.swal2-theme-buttons .swal-gradient-question,
+.swal2-popup.swal2-theme-buttons .swal-gradient-info {
+  background: var(--swal-gradient-confirm, linear-gradient(135deg, #6366f1 0%, #a855f7 100%)) !important;
+  color: #fff !important;
+  border: 0 !important;
+  border-radius: 0.375rem !important;
+  font-weight: 500 !important;
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.25) !important;
+  transition: all 0.2s ease-in-out !important;
+}
+
+.swal2-popup.swal2-theme-buttons .swal-gradient-confirm:hover,
+.swal2-popup.swal2-theme-buttons .swal-gradient-question:hover,
+.swal2-popup.swal2-theme-buttons .swal-gradient-info:hover {
+  background: var(--swal-gradient-confirm-hover, linear-gradient(135deg, #4f46e5 0%, #9333ea 100%)) !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 6px 15px rgba(99, 102, 241, 0.35) !important;
+}
+
+/* Success Action (Emerald) */
+.swal2-popup.swal2-theme-buttons .swal-gradient-success {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+  color: #fff !important;
+  border: 0 !important;
+  border-radius: 0.375rem !important;
+  font-weight: 500 !important;
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25) !important;
+}
+
+/* Danger / Warning Action (Red) */
+.swal2-popup.swal2-theme-buttons .swal-gradient-danger,
+.swal2-popup.swal2-theme-buttons .swal-gradient-warning {
+  background: var(--swal-gradient-danger, linear-gradient(135deg, #f87171 0%, #dc2626 100%)) !important;
+  color: #fff !important;
+  border: 0 !important;
+  border-radius: 0.375rem !important;
+  font-weight: 500 !important;
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25) !important;
+}
+
+.swal2-popup.swal2-theme-buttons .swal-gradient-danger:hover,
+.swal2-popup.swal2-theme-buttons .swal-gradient-warning:hover {
+  background: var(--swal-gradient-danger-hover, linear-gradient(135deg, #ef4444 0%, #b91c1c 100%)) !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 6px 15px rgba(239, 68, 68, 0.35) !important;
+}
+
+/* Cancel / ghost action */
+.swal2-popup.swal2-theme-buttons .swal-gradient-cancel {
+  background: linear-gradient(135deg, #f9fafb 0%, #f3f4f6 100%) !important;
+  color: #4b5563 !important;
+  border: 1px solid #e5e7eb !important;
+  border-radius: 0.375rem !important;
+  font-weight: 500 !important;
+  transition: all 0.2s ease-in-out !important;
+}
+
+.swal2-popup.swal2-theme-buttons .swal-gradient-cancel:hover {
+  background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%) !important;
+  color: #1f2937 !important;
+  border-color: #d1d5db !important;
+  transform: translateY(-1px) !important;
+}
+
+.swal2-popup.swal2-theme-buttons .swal-gradient-deny {
+  background: var(--swal-gradient-danger, linear-gradient(135deg, #ef4444 0%, #dc2626 100%)) !important;
+  color: white !important;
+  border: none !important;
+  border-radius: 0.375rem !important;
+  font-weight: 500 !important;
+  transition: all 0.2s ease-in-out !important;
+  box-shadow:
+    0 1px 3px 0 rgba(0, 0, 0, 0.1),
+    0 1px 2px 0 rgba(0, 0, 0, 0.06) !important;
+}
+
+.swal2-popup.swal2-theme-buttons .swal-gradient-deny:hover {
+  background: var(--swal-gradient-danger-hover, linear-gradient(135deg, #dc2626 0%, #b91c1c 100%)) !important;
+  color: white !important;
+  transform: translateY(-1px) !important;
+  box-shadow:
+    0 4px 6px -1px rgba(0, 0, 0, 0.1),
+    0 2px 4px -1px rgba(0, 0, 0, 0.06) !important;
+}
+
+.swal2-popup.swal2-theme-buttons .swal-gradient-deny:active {
+  transform: translateY(0px) !important;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05) !important;
+}
+
+/* Success gradient */
+.swal2-popup.swal2-theme-buttons .swal-gradient-success {
+  background: var(--swal-gradient-success, linear-gradient(135deg, #34d399 0%, #059669 100%)) !important;
+  color: white !important;
+  border: none !important;
+  border-radius: 0.375rem !important;
+  font-weight: 500 !important;
+  transition: all 0.2s ease-in-out !important;
+  box-shadow:
+    0 1px 3px 0 rgba(0, 0, 0, 0.1),
+    0 1px 2px 0 rgba(0, 0, 0, 0.06) !important;
+}
+
+.swal2-popup.swal2-theme-buttons .swal-gradient-success:hover {
+  background: var(--swal-gradient-success-hover, linear-gradient(135deg, #10b981 0%, #047857 100%)) !important;
+  transform: translateY(-1px) !important;
+  box-shadow:
+    0 4px 6px -1px rgba(0, 0, 0, 0.1),
+    0 2px 4px -1px rgba(0, 0, 0, 0.06) !important;
+}
+
+.swal2-popup.swal2-theme-buttons .swal-gradient-success:active {
+  transform: translateY(0px) !important;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05) !important;
+}
+
+/* Warning gradient */
+.swal2-popup.swal2-theme-buttons .swal-gradient-warning {
+  background: var(--swal-gradient-warning, linear-gradient(135deg, #fbbf24 0%, #d97706 100%)) !important;
+  color: white !important;
+  border: none !important;
+  border-radius: 0.375rem !important;
+  font-weight: 500 !important;
+  transition: all 0.2s ease-in-out !important;
+  box-shadow:
+    0 1px 3px 0 rgba(0, 0, 0, 0.1),
+    0 1px 2px 0 rgba(0, 0, 0, 0.06) !important;
+}
+
+.swal2-popup.swal2-theme-buttons .swal-gradient-warning:hover {
+  background: var(--swal-gradient-warning-hover, linear-gradient(135deg, #f59e0b 0%, #b45309 100%)) !important;
+  transform: translateY(-1px) !important;
+  box-shadow:
+    0 4px 6px -1px rgba(0, 0, 0, 0.1),
+    0 2px 4px -1px rgba(0, 0, 0, 0.06) !important;
+}
+
+.swal2-popup.swal2-theme-buttons .swal-gradient-warning:active {
+  transform: translateY(0px) !important;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05) !important;
+}
+
+/* Info gradient */
+.swal2-popup.swal2-theme-buttons .swal-gradient-info {
+  background: var(--swal-gradient-info, linear-gradient(135deg, #38bdf8 0%, #0284c7 100%)) !important;
+  color: white !important;
+  border: none !important;
+  border-radius: 0.375rem !important;
+  font-weight: 500 !important;
+  transition: all 0.2s ease-in-out !important;
+  box-shadow:
+    0 1px 3px 0 rgba(0, 0, 0, 0.1),
+    0 1px 2px 0 rgba(0, 0, 0, 0.06) !important;
+}
+
+.swal2-popup.swal2-theme-buttons .swal-gradient-info:hover {
+  background: var(--swal-gradient-info-hover, linear-gradient(135deg, #0ea5e9 0%, #075985 100%)) !important;
+  transform: translateY(-1px) !important;
+  box-shadow:
+    0 4px 6px -1px rgba(0, 0, 0, 0.1),
+    0 2px 4px -1px rgba(0, 0, 0, 0.06) !important;
+}
+
+.swal2-popup.swal2-theme-buttons .swal-gradient-info:active {
+  transform: translateY(0px) !important;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05) !important;
+}
+
+/* Accent gradient */
+.swal2-popup.swal2-theme-buttons .swal-gradient-accent {
+  background: var(--swal-gradient-accent, linear-gradient(135deg, #818cf8 0%, #4f46e5 100%)) !important;
+  color: white !important;
+  border: none !important;
+  border-radius: 0.375rem !important;
+  font-weight: 500 !important;
+  transition: all 0.2s ease-in-out !important;
+  box-shadow:
+    0 1px 3px 0 rgba(0, 0, 0, 0.1),
+    0 1px 2px 0 rgba(0, 0, 0, 0.06) !important;
+}
+
+.swal2-popup.swal2-theme-buttons .swal-gradient-accent:hover {
+  background: var(--swal-gradient-accent-hover, linear-gradient(135deg, #6366f1 0%, #4338ca 100%)) !important;
+  transform: translateY(-1px) !important;
+  box-shadow:
+    0 4px 6px -1px rgba(0, 0, 0, 0.1),
+    0 2px 4px -1px rgba(0, 0, 0, 0.06) !important;
+}
+
+.swal2-popup.swal2-theme-buttons .swal-gradient-accent:active {
+  transform: translateY(0px) !important;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05) !important;
+}
+
+/* Error / alias for deny */
+.swal2-popup.swal2-theme-buttons .swal-gradient-error {
+  background: var(--swal-gradient-danger, linear-gradient(135deg, #f87171 0%, #dc2626 100%)) !important;
+  color: white !important;
+  border: none !important;
+  border-radius: 0.375rem !important;
+  font-weight: 500 !important;
+  transition: all 0.2s ease-in-out !important;
+  box-shadow:
+    0 1px 3px 0 rgba(0, 0, 0, 0.1),
+    0 1px 2px 0 rgba(0, 0, 0, 0.06) !important;
+}
+
+.swal2-popup.swal2-theme-buttons .swal-gradient-error:hover {
+  background: var(--swal-gradient-danger-hover, linear-gradient(135deg, #ef4444 0%, #b91c1c 100%)) !important;
+  transform: translateY(-1px) !important;
+  box-shadow:
+    0 4px 6px -1px rgba(0, 0, 0, 0.1),
+    0 2px 4px -1px rgba(0, 0, 0, 0.06) !important;
+}
+.swal2-popup.swal2-theme-buttons .swal-gradient-error:active {
+  transform: translateY(0px) !important;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05) !important;
+}
+/* Focus states for accessibility */
+.swal2-popup.swal2-theme-buttons .swal-gradient-confirm:focus,
+.swal2-popup.swal2-theme-buttons .swal-gradient-cancel:focus,
+.swal2-popup.swal2-theme-buttons .swal-gradient-deny:focus,
+.swal2-popup.swal2-theme-buttons .swal-gradient-success:focus,
+.swal2-popup.swal2-theme-buttons .swal-gradient-warning:focus,
+.swal2-popup.swal2-theme-buttons .swal-gradient-info:focus,
+.swal2-popup.swal2-theme-buttons .swal-gradient-accent:focus,
+.swal2-popup.swal2-theme-buttons .swal-gradient-error:focus {
+  outline: 2px solid transparent !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.4) !important;
+}
+
+/* =========== GRADIENT PROGRESS BARS & LOADING =========== */
+/* Dynamic gradient progress elements based on theme settings */
+
+/* Timer progress bar */
+.swal2-timer-progress-bar {
+  background: var(--swal-gradient-primary, linear-gradient(135deg, #38bdf8 0%, #6366f1 100%)) !important;
+}
+
+/* Progress steps */
+.swal2-progress-step {
+  background: var(--swal-gradient-primary, #2778c4) !important;
+}
+
+.swal2-progress-step.swal2-active-progress-step {
+  background: var(--swal-gradient-primary, #2778c4) !important;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.3) !important;
+}
+
+/* Loading spinner customization */
+.swal2-loader {
+  border-color: var(--swal-gradient-primary-color, #6366f1) transparent var(--swal-gradient-primary-color, #6366f1)
+    transparent !important;
+}
+
+/* Export progress bar enhancement (already existing, but ensuring consistency) */
+.swal-export-bar {
+  background: var(--swal-gradient-primary, linear-gradient(135deg, #059669 0%, #047857 100%)) !important;
+}
+
+/* =========== SOFT ANIMATIONS =========== */
+/* Premium, fluid transitions for the SoftSwal mixin */
+
+.swal-soft-in {
+  animation: swal-soft-in 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) forwards !important;
+}
+
+.swal-soft-out {
+  animation: swal-soft-out 0.2s ease-in forwards !important;
+}
+
+.swal-backdrop-in {
+  animation: swal-backdrop-in 0.3s ease-out forwards !important;
+}
+
+.swal-backdrop-out {
+  animation: swal-backdrop-out 0.25s ease-in forwards !important;
+}
+
+.swal-icon-in {
+  animation: swal-icon-in 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards !important;
+}
+
+@keyframes swal-soft-in {
+  0% {
+    transform: scale(0.92);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes swal-soft-out {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.03);
+    opacity: 0;
+  }
+}
+
+@keyframes swal-backdrop-in {
+  0% {
+    background: rgba(0, 0, 0, 0);
+  }
+  100% {
+    background: rgba(0, 0, 0, 0.45);
+  }
+}
+
+@keyframes swal-backdrop-out {
+  0% {
+    background: rgba(0, 0, 0, 0.45);
+  }
+  100% {
+    background: rgba(0, 0, 0, 0);
+  }
+}
+
+@keyframes swal-icon-in {
+  0% {
+    transform: scale(0.5);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}

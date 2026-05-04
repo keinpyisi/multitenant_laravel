@@ -1,0 +1,89 @@
+# Include any files or directories that you don't want to be copied to your
+# container here (e.g., local build artifacts, temporary files, etc.).
+#
+# For more help, visit the .dockerignore file reference guide at
+# https://docs.docker.com/go/build-context-dockerignore/
+
+**/.classpath
+**/.dockerignore
+**/.env
+**/.git
+**/.gitignore
+**/.project
+**/.settings
+**/.toolstarget
+**/.vs
+**/.vscode
+**/.next
+**/.cache
+**/*.*proj.user
+**/*.dbmdl
+**/*.jfm
+**/charts
+**/docker-compose*
+**/compose.y*ml
+!**/composer.json
+!**/composer.lock
+**/Dockerfile*
+**/node_modules
+**/npm-debug.log
+**/obj
+**/secrets.dev.yaml
+**/values.dev.yaml
+**/vendor
+**/storage/tenants
+LICENSE
+README.md
+# Ignore entire public directory
+/public/**
+
+# Allow only these essential files inside public
+!public/
+!public/index.php
+!public/.htaccess
+!public/favicon.ico
+!public/robots.txt
+!public/build/**
+!public/assets/**
+
+# Optional: include Vite manifest or static imports
+!public/mix-manifest.json
+!public/manifest.json
+
+# Laravel-specific ignores
+**/.env
+vendor/
+node_modules/
+storage/*.key
+storage/*.log
+storage/debugbar/
+storage/framework/cache/
+storage/framework/sessions/
+storage/framework/testing/
+storage/framework/views/
+storage/logs/
+
+# OS/Editor metadata
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+*.log
+
+# Docker-specific
+docker-compose*
+Dockerfile*
+*.dockerfile
+compose.y*ml
+.dockerignore
+*.md
+
+# Git and misc
+.git
+.gitignore
+
+# Temporary files
+npm-debug.log
+yarn-error.log

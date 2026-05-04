@@ -1,0 +1,71 @@
+import defaultTheme from 'tailwindcss/defaultTheme';
+import forms from '@tailwindcss/forms';
+
+/** @type {import('tailwindcss').Config} */
+export default {
+  content: [
+    './vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php',
+    './storage/framework/views/*.php',
+    './resources/views/**/*.blade.php',
+  ],
+
+  theme: {
+    extend: {
+       borderRadius: {
+        lg: defaultTheme.borderRadius['lg'], // ← re-declare rounded-lg
+      },
+      fontFamily: {
+        sans: ['Figtree', ...defaultTheme.fontFamily.sans],
+      },
+      fontSize: {
+         'sm': defaultTheme.fontSize['sm'],     // ← re-declare text-sm
+         '2xl': defaultTheme.fontSize['2xl'],
+        
+         '3xl': defaultTheme.fontSize['3xl'],
+        // re-declare 4xl so the migrator picks it up
+        '4xl': defaultTheme.fontSize['4xl'],
+        '5xl': defaultTheme.fontSize['5xl'],
+      },
+      fontWeight: {
+          medium: defaultTheme.fontWeight['medium'],       // ← add this
+        extrabold: defaultTheme.fontWeight['extrabold'],
+      },
+      letterSpacing: {
+         tight: defaultTheme.letterSpacing['tight'],
+        tighter: defaultTheme.letterSpacing['tighter'],
+      },
+            // Re-declare the line-height utility you used
+      lineHeight: {
+        5: defaultTheme.lineHeight['5'],
+      },
+       // Box shadow
+      boxShadow: {
+        sm: defaultTheme.boxShadow['sm'],    // ← re-declare shadow-sm
+      },
+           // **Add this** to re-declare *all* padding values (including px-3)
+      padding: {
+        ...defaultTheme.padding
+      },
+      colors: {
+          'custom-1':   'hsl(0, 70%, 50%)',
+          'custom-2':   'hsl(0.72, 70%, 50%)',
+          'custom-3':   'hsl(1.44, 70%, 50%)',
+          'custom-4':   'hsl(2.16, 70%, 50%)',
+          'custom-6': 'hsl(3.6, 70%, 50%)',
+          'custom-5': 'hsl(2.88, 70%, 50%)',
+          'custom-7': 'hsl(4.32, 70%, 50%)',
+          'custom-8': 'hsl(5.04, 70%, 50%)',
+          'custom-9': 'hsl(5.76, 70%, 50%)',
+          'custom-10': 'hsl(6.48, 70%, 50%)',
+          
+        }
+    },
+  },
+  safelist: [
+         {
+      pattern: /.*/, 
+    },
+  ],
+
+  plugins: [forms],
+};

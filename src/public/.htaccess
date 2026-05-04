@@ -1,0 +1,72 @@
+<IfModule mod_rewrite.c>
+    <IfModule mod_negotiation.c>
+        Options -MultiViews -Indexes
+    </IfModule>
+
+    RewriteEngine On
+    # === Force Apache 403 on root "/" ===
+    RewriteRule ^$ - [F]
+
+    # --- serve static assets directly (DO NOT rewrite to index.php) ---
+    RewriteRule ^build/ - [L]
+    RewriteRule ^storage/ - [L]
+    RewriteRule ^(favicon\.ico|robots\.txt|sitemap\.xml)$ - [L]
+    # ------------------------------------------------------------------
+
+    # Handle Authorization Header
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    # Handle X-XSRF-Token Header
+    RewriteCond %{HTTP:x-xsrf-token} .
+    RewriteRule .* - [E=HTTP_X_XSRF_TOKEN:%{HTTP:X-XSRF-Token}]
+
+    # Redirect Trailing Slashes If Not A Folder...
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_URI} (.+)/$
+    RewriteRule ^ %1 [L,R=301]
+    # ===================== DUMMY CORS with credentials for /backend/{tenant}/sso_login =====================
+    SetEnvIfNoCase Request_URI "^/backend/[^/]+/sso_login$" IS_SSO_LOGIN=1
+    SetEnvIfNoCase Request_Method "OPTIONS" IS_OPTIONS=1
+    Header always set Access-Control-Allow-Origin expr=%{req:Origin}
+    Header always set Access-Control-Allow-Credentials "true"
+
+    <IfModule mod_headers.c>
+    
+        Header always set X-Debug-CORS "sso_login-htaccess" env=IS_SSO_LOGIN
+
+        # Reflect the exact Origin (Apache 2.4+ syntax)
+        Header always set Access-Control-Allow-Headers "X-SSO-Token, Content-Type, Accept, X-Requested-With" env=IS_SSO_LOGIN
+        Header always set Access-Control-Allow-Methods "GET,OPTIONS" env=IS_SSO_LOGIN
+        Header always set Access-Control-Max-Age "86400" env=IS_SSO_LOGIN
+        Header always append Vary "Origin" env=IS_SSO_LOGIN
+    </IfModule>
+
+    RewriteCond %{ENV:IS_SSO_LOGIN} =1
+    RewriteCond %{ENV:IS_OPTIONS} =1
+    RewriteRule ^ - [R=204,END]
+    # =================== END DUMMY CORS with credentials =====================
+
+
+    # Send Requests To Front Controller...
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^ index.php [L]
+
+    # Disable gzip and chunked encoding for download endpoint
+    <IfModule mod_setenvif.c>
+        SetEnvIf Request_URI "^/api/backend/.*/product/export-excel-ids$" no-gzip dont-vary
+    </IfModule>
+    <IfModule mod_deflate.c>
+        <FilesMatch "\.(js|css|html|htm|php|json|xml|jpg|jpeg|gif|raw)$">
+        SetOutputFilter DEFLATE
+        </FilesMatch>
+    </IfModule>
+#    <LocationMatch "^/api/backend/.*/product/export-excel-ids$">
+#         # Your directives here, e.g.
+#         SetEnv no-gzip 1
+#         Header unset Transfer-Encoding
+#         RequestHeader unset TE early
+#         Header set Connection close
+#     </LocationMatch>
+</IfModule>

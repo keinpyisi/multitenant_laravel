@@ -1,0 +1,7 @@
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+# Run Laravel scheduler every minute.
+# Run as root so we can read /proc/1/environ, then drop to www-data in the script.
+* * * * * root /usr/local/bin/laravel-schedule-run.sh >> /var/www/html/storage/logs/laravel-schedule-$(date +\%d_\%m_\%y).log 2>&1
+

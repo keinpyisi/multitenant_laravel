@@ -1,0 +1,11 @@
+# Ignore tenant symlink folders
+*/
+# Keep standard public assets
+!css/
+!js/
+!images/
+!fonts/
+!favicon.ico
+!index.php
+!robots.txt
+!.htaccess

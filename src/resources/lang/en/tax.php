@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'delete' => 'Delete',
+    'edit' => 'Edit',
+    'new_registration' => 'New Registration',
+    'search' => 'Search',
+    'text_001' => 'Tax Rate Master',
+    'text_002' => 'Sort',
+    'text_003' => 'Name',
+    'text_004' => 'Tax Rate',
+    'text_005' => 'Name',
+    'text_006' => 'Tax Rate',
+    'text_007' => 'Action',
+    'text_008' => 'Default',
+    'text_011' => 'Tax Method',
+    'text_012' => 'Rounding',
+    'text_013' => 'Rounding Unit',
+    'text_014' => 'Apply Timing',
+    'text_017' => 'New Registration (N)',
+    'text_018' => 'Tax Rate List',
+    'text_019' => 'This is the default tax rate',
+    'text_020' => 'Set as Default',
+    'text_021' => 'Set as Default',
+];

@@ -1,0 +1,2 @@
+-P ubuntu-latest=local/act-rocky9-node25:latest
+--pull=false

@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'cancel' => 'Cancel',
+    'close' => 'Close',
+    'text_001' => 'Overwrite Confirmation',
+    'text_002' => 'There are',
+    'text_003' => 'existing categories. Overwrite and import?',
+    'text_004' => 'Category Code',
+    'text_005' => 'Category Name',
+    'text_007' => 'Execute',
+    'text_008' => 'CSV Category Import',
+    'text_009' => 'CSV Import',
+    'text_010' => 'Accounting Import',
+    'text_011' => 'Uploading... (',
+    'text_012' => 'Importing... (',
+    'text_013' => 'Retry',
+    'text_015' => 'Total',
+    'text_016' => 'New',
+    'text_018' => 'Skip',
+    'text_019' => 'Create Relation',
+    'text_020' => 'Product ZIP Import',
+    'text_021' => 'CSV User Import',
+    'text_022' => 'CSV Store Group Import',
+    'text_023' => 'Bulk register/update store groups via CSV.',
+    'text_024' => 'CSV Supplier Import',
+    'update' => 'Update',
+];

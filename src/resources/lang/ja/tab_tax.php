@@ -1,0 +1,35 @@
+<?php
+
+return [
+    'delete' => '削除',
+    'edit' => '編集',
+    'new_registration' => '新規登録',
+    'search' => '検索',
+    'text_001' => '消費税率マスタ',
+    'text_002' => '並び替え',
+    'text_003' => '名称',
+    'text_004' => '税率',
+    'text_005' => '名称',
+    'text_006' => '税率',
+    'text_007' => '操作',
+    'text_008' => 'デフォールト',
+    'text_011' => '課税方式',
+    'text_012' => '端数処理',
+    'text_013' => '丸め単位',
+    'text_014' => '適用タイミング',
+    'text_017' => '新規登録 (N)',
+    'text_018' => '税率一覧',
+    'text_019' => 'この税率が既定です',
+    'text_020' => '既定に設定',
+    'text_021' => '既定に設定',
+
+    // New additions
+    'delete_confirm_msg' => '削除しますか？ :name',
+    'deleted_announce' => '削除しました',
+    'default_updated_announce' => '既定を更新しました',
+    'no_match' => '条件に一致する項目がありません',
+    'tax_rate_edit_title' => '税率編集',
+    'tax_rate_add_title' => '税率追加',
+    'percentage_example' => '0以上の数値を入力してください。例: 10, 8.5',
+    'setting_example' => '設定例:',
+];

@@ -1,0 +1,10 @@
+src/vendor
+src/node_modules
+src/public/build
+src/storage/*.key
+.git
+src/.env
+src/.env.example
+src/.phpunit.result.cache
+docker/docker-compose.yml
+docker/Dockerfile

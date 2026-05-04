@@ -1,0 +1,11 @@
+# Ignore all contents inside settings except its .gitignore file
+/settings/*
+!/settings/.gitignore
+
+# Ignore everything in export folder (assuming you want to ignore it)
+/exports/*
+/zips/*
+
+# Do NOT ignore product or img folders
+!product/
+!img/

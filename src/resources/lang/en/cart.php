@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'category' => 'Category',
+    'display' => 'Display',
+    'hide' => 'Hide',
+    'text_001' => 'Order Cart',
+    'text_002' => 'Confirm products to order and complete the order.',
+    'text_003' => 'Loading cart...',
+    'text_004' => 'No products in cart.',
+    'text_005' => 'Total Amount',
+    'text_006' => 'Tax',
+    'text_007' => 'Payment Amount',
+    'text_008' => 'Continue Shopping',
+    'text_009' => 'Next',
+    'text_010' => 'Edit visibility and labels for cart items.',
+    'text_013' => 'Change Calculation per Category',
+    'text_014' => 'Manage calculation formulas by category.',
+    'text_015' => 'Please select a target category.',
+    'text_016' => 'Here',
+    'text_017' => 'refers to the Carts table structure.',
+    'text_018' => 'Select a category to edit the formula.',
+    'text_020' => 'Data Preview',
+    'text_021' => 'Enter Display Name',
+    'text_023' => 'Ex: price * qty',
+    'update' => 'Update',
+];

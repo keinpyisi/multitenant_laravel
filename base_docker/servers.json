@@ -1,0 +1,13 @@
+{
+    "Servers": {
+        "1": {
+            "Name": "base_app_db",
+            "Group": "Servers",
+            "Port": 5432,
+            "Username": "base",
+            "Host": "db",
+            "SSLMode": "prefer",
+            "MaintenanceDB": "postgres"
+        }
+    }
+}

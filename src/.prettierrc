@@ -1,0 +1,27 @@
+{
+  "plugins": ["@prettier/plugin-php", "@shufo/prettier-plugin-blade","prettier-plugin-tailwindcss"],
+  "phpVersion": "8.2",
+  "singleQuote": true,
+  "trailingComma": "all",
+  "arrowParens": "always",
+  "semi": true,
+  "printWidth": 120,
+  "tabWidth": 2,
+  "bracketSpacing": true,
+  "useTabs": false,
+  "proseWrap": "preserve",
+  "htmlWhitespaceSensitivity": "ignore",
+  "endOfLine": "lf",
+  "overrides": [
+    {
+      "files": ["*.blade.php"],
+      "options": {
+        "parser": "blade",
+        "tabWidth": 2,
+        "sortTailwindcssClasses": true,
+        "wrapAttributes": "auto",
+        "sortHtmlAttributes": "alphabetical"
+      }
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+# Ignore act secret files
+.github/workflows/.secrets
+.github/workflows/.secrets.prod
+
+# Optional: ignore any file with .secrets extension anywhere
+*.secrets
+
+# Optional: ignore environment files (local use only)
+.env
+.env.*
+!.env.example

@@ -1,0 +1,199 @@
+# =============================================================================
+# WSL / fast local I/O (recommended on Windows + Docker Desktop)
+# -----------------------------------------------------------------------------
+# Keep the repo on the Linux filesystem (e.g. ~/projects/base_app), open it from
+# WSL, and run all compose commands from that path — not C:\Users\...
+#
+# App code runs from a single Docker volume (app_code) so Apache/PHP do not
+# hit bind-mount overhead on every autoload. Refresh the volume after edits:
+#
+#   docker compose --profile sync run --rm app-code-sync
+#   docker compose exec app composer install --no-interaction   # if composer.lock changed
+#
+# Optional: point sync at an explicit host tree (default: ../src relative to this file):
+#   export base_app_HOST_SRC=/home/you/projects/base_app/src
+# Optional: include tenant image SQLite during sync (default: off)
+#   docker compose --profile sync run --rm -e SYNC_TENANT_IMAGES_SQLITE=1 app-code-sync
+# Optional: use a specific SQL dump file (default: off)
+#   docker compose --profile sync run --rm -e DB_DUMP=non_existent.sql app-code-sync
+# =============================================================================
+
+services:
+  # PHP 8.5.5-FPM + Apache (mod_proxy_fcgi) — upgraded from php:8.4-apache
+  app:
+    build:
+      context: ..
+      dockerfile: base_docker/Dockerfile
+    container_name: base_app
+    ports:
+      - "8079:80"
+      - "8089:443"
+    volumes:
+      - app_code:/var/www/html
+      - ./uploads.ini:/usr/local/etc/php/conf.d/uploads.ini
+      - ./ssl:/etc/apache2/ssl-custom:ro
+    environment:
+      - DB_HOST=db
+      - DB_CONNECTION=pgsql
+      - DB_DATABASE=base_app
+      - REDIS_HOST=redis
+      # Health HTTP check inside container should hit local HTTP (avoid self-signed HTTPS)
+      - APP_URL=http://127.0.0.1
+      - HEALTH_HTTP_URL=http://127.0.0.1/up
+      # Container-local HTTP can be a bit slower; relax thresholds
+      - HEALTH_HTTP_WARN_MS=3000
+      - HEALTH_HTTP_FAIL_MS=6000
+    depends_on:
+      - db
+      - redis
+    networks:
+      - base_app_net
+
+  db:
+    image: postgres:17
+    container_name: base_app_db
+    # max_connections cannot be "infinite". Very large values (e.g. 262143) can be
+    # rejected on some Docker Desktop / Windows setups; 10000 is usually accepted.
+    command:
+      - postgres
+      - -c
+      - max_connections=10000
+      - -c
+      - work_mem=1MB
+    environment:
+      POSTGRES_DB: base_app
+      POSTGRES_USER: base
+      POSTGRES_PASSWORD: base
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5433:5432"
+    networks:
+      - base_app_net
+
+  redis:
+    image: redis:alpine
+    container_name: base_app_redis
+    volumes:
+      - redis_data:/data
+    networks:
+      - base_app_net
+    command:
+      - sh
+      - -c
+      - |
+        (
+          last_h=0; last_m=0;
+          while true; do
+            sleep 10;
+            if ! redis-cli ping > /dev/null 2>&1; then continue; fi;
+            stats=$$(redis-cli INFO stats);
+            h=$$(echo "$$stats" | grep keyspace_hits | cut -d: -f2 | tr -d '\r');
+            m=$$(echo "$$stats" | grep keyspace_misses | cut -d: -f2 | tr -d '\r');
+            [ -z "$$h" ] && h=0; [ -z "$$m" ] && m=0;
+            if [ "$$last_h" -eq 0 ] && [ "$$last_m" -eq 0 ]; then
+              last_h=$$h; last_m=$$m;
+              continue;
+            fi;
+            dh=$$(($$h - $$last_h)); dm=$$(($$m - $$last_m));
+            if [ $$dh -gt 0 ] || [ $$dm -gt 0 ]; then
+              echo "[CACHE] Hits: +$$dh, Misses: +$$dm (Total: $$h/$$m)";
+            fi;
+            last_h=$$h; last_m=$$m;
+          done
+        ) &
+        exec redis-server
+
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: base_app_pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@ascon.co.jp
+      PGADMIN_DEFAULT_PASSWORD: asconascon
+    ports:
+      - "8068:80"
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+      - ./servers.json:/pgadmin4/servers.json
+    depends_on:
+      - db
+    networks:
+      - base_app_net
+
+  # One-shot: copy host ../src (or base_app_HOST_SRC) into app_code. Run from WSL path.
+  app-code-sync:
+    profiles: [ "sync" ]
+    image: alpine:3.21
+    volumes:
+      - ${base_app_HOST_SRC:-../src}:/host:ro
+      - app_code:/var/www/html
+    networks:
+      - base_app_net
+    environment:
+      - POSTGRES_DB=base_app
+      - POSTGRES_USER=base
+      - POSTGRES_PASSWORD=base
+      - DB_DUMP=${DB_DUMP:-}
+      - SYNC_TENANT_IMAGES_SQLITE=${SYNC_TENANT_IMAGES_SQLITE:-0}
+    command:
+      - sh
+      - -c
+      - |
+        apk add --no-cache rsync postgresql-client >/dev/null
+        if [ -n "$$DB_DUMP" ]; then
+          DUMP_PATH="/host/$$DB_DUMP"
+          if [ -f "$$DUMP_PATH" ]; then
+            echo "Waiting for database to be ready..."
+            until pg_isready -h db -U "$$POSTGRES_USER"; do sleep 1; done
+            echo "Dropping and recreating database $$POSTGRES_DB..."
+            PGPASSWORD="$$POSTGRES_PASSWORD" psql -h db -U "$$POSTGRES_USER" -d postgres -c "DROP DATABASE IF EXISTS $$POSTGRES_DB WITH (FORCE);"
+            PGPASSWORD="$$POSTGRES_PASSWORD" psql -h db -U "$$POSTGRES_USER" -d postgres -c "CREATE DATABASE $$POSTGRES_DB;"
+            echo "Restoring from $$DB_DUMP..."
+            if echo "$$DB_DUMP" | grep -q ".dump$$"; then
+              PGPASSWORD="$$POSTGRES_PASSWORD" pg_restore -h db -U "$$POSTGRES_USER" -d "$$POSTGRES_DB" --no-owner --no-privileges "$$DUMP_PATH"
+            else
+              PGPASSWORD="$$POSTGRES_PASSWORD" psql -h db -U "$$POSTGRES_USER" -d "$$POSTGRES_DB" < "$$DUMP_PATH"
+            fi
+            echo "Database restoration complete."
+          else
+            echo "Error: Dump file $$DUMP_PATH not found."
+            exit 1
+          fi
+        fi
+        rsync -a --delete \
+          --exclude=node_modules \
+          --exclude=vendor \
+          --exclude=storage/logs \
+          --exclude=storage/tenants/tenant_images.sqlite \
+          --exclude=bootstrap/cache \
+          /host/ /var/www/html/
+        # bootstrap/cache is excluded from rsync and usually not on host (gitignore) — Laravel needs it for package:discover
+        # storage/logs is excluded so Laravel logs stay on the container (inspect with docker compose logs / docker exec)
+        # storage/tenants/tenant_images.sqlite is excluded by default (opt-in via SYNC_TENANT_IMAGES_SQLITE=1)
+        if [ "$$SYNC_TENANT_IMAGES_SQLITE" = "1" ] && [ -f /host/storage/tenants/tenant_images.sqlite ]; then
+          mkdir -p /var/www/html/storage/tenants
+          rsync -a /host/storage/tenants/tenant_images.sqlite /var/www/html/storage/tenants/tenant_images.sqlite
+          echo "Included: storage/tenants/tenant_images.sqlite"
+        else
+          echo "Skipped: storage/tenants/tenant_images.sqlite (set SYNC_TENANT_IMAGES_SQLITE=1 to include)"
+        fi
+        mkdir -p /var/www/html/bootstrap/cache \
+          /var/www/html/storage/app/public \
+          /var/www/html/storage/framework/cache/data \
+          /var/www/html/storage/framework/sessions \
+          /var/www/html/storage/framework/views \
+          /var/www/html/storage/logs
+        chmod -R a+rwX /var/www/html/bootstrap/cache /var/www/html/storage
+        echo "Synced into app_code volume (excluded: node_modules, vendor, storage/logs, storage/tenants/tenant_images.sqlite*, bootstrap/cache)."
+        echo "* tenant_images.sqlite can be included with SYNC_TENANT_IMAGES_SQLITE=1"
+        echo "Next: docker compose up -d && docker compose exec app composer install --no-interaction"
+
+networks:
+  base_app_net:
+    driver: bridge
+
+volumes:
+  app_code:
+  postgres_data:
+  redis_data:
+  pgadmin_data:

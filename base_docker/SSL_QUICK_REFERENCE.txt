@@ -1,0 +1,139 @@
+═══════════════════════════════════════════════════════════════════
+  SSL CERTIFICATE SETUP - QUICK REFERENCE
+═══════════════════════════════════════════════════════════════════
+
+🎯 GOAL: Fix "Your connection is not private" warning in browser
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✅ STEP 1: Generate Certificate
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  cd f_order_docker
+  ./generate_ssl_cert.sh
+
+  Creates: ssl/localhost.crt, ssl/localhost.key, ssl/localhost.pfx
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✅ STEP 2: Install to Windows Trust Store
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Right-click: install_ssl_cert_windows.bat
+  Select: "Run as Administrator"
+
+  ⚠️  MUST run as Administrator or it won't work!
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✅ STEP 3: Rebuild Docker
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  cd f_order_docker
+  docker-compose build --no-cache app
+  docker-compose up -d
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✅ STEP 4: Restart Browser
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  1. Close ALL browser windows
+  2. End browser process in Task Manager if needed
+  3. Reopen browser
+  4. Visit: https://localhost:8070/
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🔍 VERIFICATION COMMANDS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  # Check certificate files exist
+  ls -la f_order_docker/ssl/
+
+  # Check Windows trust store (PowerShell as Admin)
+  Get-ChildItem Cert:\LocalMachine\Root | Where {$_.Subject -like "*localhost*"}
+
+  # Check Docker is using custom cert
+  docker exec f_order_app ls -la /etc/apache2/ssl/
+
+  # View Docker logs for SSL message
+  docker logs f_order_app | grep -i ssl
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🐛 TROUBLESHOOTING
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ❌ Still seeing "Not Secure"?
+
+  1. Clear browser SSL state:
+     Chrome: chrome://net-internals/#ssl → "Clear host cache"
+     Then: chrome://restart
+
+  2. Force close browser:
+     - Task Manager → End all browser processes
+     - Reopen browser
+
+  3. Check cert is installed in Windows:
+     PowerShell (as Admin):
+     Get-ChildItem Cert:\LocalMachine\Root | Where {$_.Subject -like "*localhost*"}
+
+  4. Rebuild Docker again:
+     docker-compose down
+     docker-compose up -d
+
+  ❌ "Certificate not valid" error?
+
+  Check expiration:
+  docker exec f_order_app openssl x509 -in /etc/apache2/ssl/localhost.crt -noout -dates
+
+  If expired, regenerate:
+  rm -rf f_order_docker/ssl/
+  ./generate_ssl_cert.sh
+  (then repeat steps 2-4)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📁 FILES CREATED
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  f_order_docker/
+  ├── ssl/
+  │   ├── localhost.crt        ← Certificate (public)
+  │   ├── localhost.key        ← Private key (keep secure)
+  │   ├── localhost.pfx        ← Windows format
+  │   ├── localhost.csr        ← Certificate request
+  │   └── openssl.cnf          ← Config file
+  ├── generate_ssl_cert.sh     ← Generator script
+  ├── install_ssl_cert_windows.bat  ← Installer (Run as Admin)
+  ├── install_ssl_cert_windows.ps1  ← PowerShell installer
+  ├── SSL_SETUP_GUIDE.md       ← Full documentation
+  └── SSL_QUICK_REFERENCE.txt  ← This file
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🎉 SUCCESS INDICATORS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ✅ Browser shows green padlock
+  ✅ No "Not Secure" warning
+  ✅ Certificate details show "localhost"
+  ✅ Valid date range shown (today → ~2 years)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+⚠️  FIREFOX USERS: Enable Windows Certificate Store
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  1. Open Firefox
+  2. Go to: about:config
+  3. Search: security.enterprise_roots.enabled
+  4. Set to: true
+  5. Restart Firefox
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📖 For detailed documentation, see: SSL_SETUP_GUIDE.md
+
+═══════════════════════════════════════════════════════════════════
